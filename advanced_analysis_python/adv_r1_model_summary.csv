@@ -1,0 +1,13 @@
+quantity,value
+tail_min_T,360.6
+tail_n,46
+tail_b,3928.3112127569666
+tail_Eg_eV,0.6770313375435634
+tail_resid_std,0.0030807214444539856
+best_model,Si free m
+best_Eg_eV,0.7229251408032538
+best_dopant_fraction,2.7841279532630726e-12
+best_m,1.661828088628932
+best_resid_std,0.0010570759048584319
+best_acf1,0.9141270488858093
+best_T_cross_2fi_eq_d_K,332.7541422845691

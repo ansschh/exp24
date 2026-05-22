@@ -1,0 +1,11 @@
+result,value
+R4 prefactor truth selected M1 fraction,1.0
+R4 M0 apparent Eg median,0.6654284123440207
+R4 M1 true Eg from B,0.45707427609000617
+R4 M1 recovered C median,-4.045733902970369
+R4 true C,-4.042079761864443
+R1 unequal truth selected unequal fraction,1.0
+R1 eta recovered median,0.42796073307336113
+R1 eta true,0.4293768521977407
+R1 unequal Eg recovered median,0.7656898841907731
+R1 unequal Eg true,0.7656086468251309

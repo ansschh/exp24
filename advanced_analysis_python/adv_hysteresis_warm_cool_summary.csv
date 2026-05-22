@@ -1,0 +1,21 @@
+cool_file,duplicate_of_warm,sample,status,T_overlap_min,T_overlap_max,n_grid,median_delta_R,mad_delta_R,max_abs_delta_R,median_frac_delta,max_abs_frac_delta,median_abs_deltaT_equiv_K,p90_abs_deltaT_equiv_K
+exp24_cooldown_check.dat,False,R1,overlap_too_narrow,234.037,234.037,1,,,,,,,
+exp24_cooldown_check.dat,False,R2,overlap_too_narrow,234.037,234.037,1,,,,,,,
+exp24_cooldown_check.dat,False,R3,overlap_too_narrow,234.037,234.037,1,,,,,,,
+exp24_cooldown_check.dat,False,R4,overlap_too_narrow,234.037,234.037,1,,,,,,,
+exp24_cooldown_check.dat,False,R5,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1) (1).DAT,False,R1,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1) (1).DAT,False,R2,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1) (1).DAT,False,R3,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1) (1).DAT,False,R4,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1) (1).DAT,False,R5,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1).DAT,False,R1,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1).DAT,False,R2,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1).DAT,False,R3,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1).DAT,False,R4,overlap_too_narrow,234.037,234.037,1,,,,,,,
+ANSH COOL DOWN FILE (1).DAT,False,R5,overlap_too_narrow,234.037,234.037,1,,,,,,,
+exp24_overnight_check.dat,True,R1,ok,234.037,383.53700000000003,300,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+exp24_overnight_check.dat,True,R2,ok,234.037,383.53700000000003,300,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+exp24_overnight_check.dat,True,R3,ok,234.037,383.53700000000003,300,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+exp24_overnight_check.dat,True,R4,ok,234.037,383.53700000000003,300,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+exp24_overnight_check.dat,True,R5,ok,234.037,383.53700000000003,300,0.0,0.0,0.0,0.0,0.0,0.0,0.0
