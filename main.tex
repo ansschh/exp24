@@ -351,4 +351,301 @@ N_d/N\sim5.0\times10^{-9}.
 
 The commercial resistor and manganin wire were not well described by simple linear models across the full temperature range. The commercial resistor had a broad minimum, while manganin had a very small but curved temperature dependence. Their residuals, along with the thermistor and \(R1\) residuals, show that a deeper analysis should model thermal lag, calibration limits, and more realistic temperature dependent material properties. The baseline analysis gives the required first results, and the residuals identify where the next level of scientific analysis should focus.
 
+\section{Advanced Analysis}
+
+\subsection{Approach}
+
+The baseline analysis showed that the thermistor and the semiconductor rod residuals are structured rather than random. To take this further I followed a planned set of advanced analysis items. The plan had eight items: warm up versus cool down overlay, residual autocorrelation, Steinhart Hart fit, mobility correction, thermal lag corrections, model selection statistics, numerical simulations, and a final uncertainty model. Item one could not be done because there is no real cool down sweep file in the data set. The three files with cool down in the name all cover only the very small range \(234.036\) to \(234.161\ \mathrm{K}\), which is a noise check at the start temperature, and a file named \texttt{exp24\_overnight\_check.dat} is byte identical to the main warm up file. So item one is documented as a limitation. All other items were carried out, and the figures and tables in this section come from those runs. The scripts that produced everything are committed alongside the figures in the repository.
+
+\subsection{R4 thermistor residual diagnostics}
+
+The baseline thermistor fit gives the smooth residual pattern shown in Figure \ref{fig:advr4restemp}. The residual standard deviation is about \(0.0377\) in \(\ln R4\), and the lag one autocorrelation is \(0.984\). The pattern is dominated by a long curved trend versus temperature, and the corresponding power spectrum in Figure \ref{fig:advr4power} is dominated by very low frequency content rather than a sharp peak. This means the residuals are not white noise. They are not consistent with random electrical pickup or a fast heater cycle. The autocorrelation function in Figure \ref{fig:advr4acf} decays slowly with lag, confirming that the residuals are strongly correlated across neighboring points. The rolling residual standard deviation in Figure \ref{fig:advr4roll} shows that the local scatter is largest at the cold end and smallest near room temperature, which is the expected signature of unmodeled curvature rather than constant random noise.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r4_residual_vs_temperature_python.pdf}
+\caption{R4 baseline residuals plotted against temperature. The residuals form a smooth curve rather than scattered points around zero.}
+\label{fig:advr4restemp}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r4_residual_power_spectrum_python.pdf}
+\caption{Power spectrum of the R4 baseline residuals. Most of the power is at very low frequency.}
+\label{fig:advr4power}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r4_residual_autocorrelation_python.pdf}
+\caption{Autocorrelation of the R4 baseline residuals. The slow decay across many lags shows strong correlation.}
+\label{fig:advr4acf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r4_rolling_stddev_python.pdf}
+\caption{Rolling residual standard deviation of the R4 baseline fit. The local scatter is not constant across the temperature range.}
+\label{fig:advr4roll}
+\end{figure}
+
+\subsection{R4 physical model comparison and constrained apparatus models}
+
+The first improvement was to test physically motivated extensions of the baseline Arrhenius model. The candidates are summarized in Table \ref{tab:advr4models}. Adding a temperature dependent prefactor \(C\ln T\), motivated by the \(T^{3/2}\) factor in the intrinsic carrier density and a power law mobility, reduces the residual standard deviation from \(0.0377\) to \(0.00682\). Adding only a first order thermal lag term does almost nothing. The combined unconstrained model achieves the lowest residual standard deviation but produces unphysical parameters, in particular a sample temperature offset of \(+47.9\ \mathrm{K}\) and a negative lag of \(-9.2\ \mathrm{s}\), so it is treated as a descriptive model rather than a physical one.
+
+\begin{table}[H]
+\centering
+\caption{R4 model comparison sorted by Bayesian information criterion (BIC). Lower BIC is better. The lag only model gives essentially no improvement over the baseline.}
+\label{tab:advr4models}
+\begin{tabular}{lrrrr}
+\toprule
+Model & params & residual std & BIC & lag one ACF \\
+\midrule
+M4 combined (unconstrained)        & 5 & 0.00340 & \(-3291\) & 0.632 \\
+M5 prefactor + lag + linear-\(T\)  & 5 & 0.00357 & \(-3264\) & 0.681 \\
+M2 prefactor + \(1/T^2\) offset    & 3 & 0.00449 & \(-3132\) & 0.826 \\
+M1 prefactor only                  & 3 & 0.00682 & \(-2890\) & 0.927 \\
+M3 lag only                        & 3 & 0.0377  & \(-1898\) & 0.997 \\
+M0 baseline                        & 2 & 0.0377  & \(-1899\) & 0.997 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To check whether plausible apparatus effects can explain the structure, the offset and lag corrections were constrained to be physically reasonable, with \(|\Delta T|\le 3\ \mathrm{K}\) and \(0\le\tau\le 300\ \mathrm{s}\). The constrained comparison is shown in Figure \ref{fig:advr4constrained}. Pure apparatus models with bounded \(\Delta T\) and bounded \(\tau\) do not beat the baseline by much, while the prefactor only model already reduces the residual standard deviation to \(0.00682\). When the bounded offset is added on top of the prefactor, the offset sits at the upper bound of \(+3\ \mathrm{K}\), meaning the fit wants more offset than physics allows. This shows that no physically allowed first order apparatus correction can replace the prefactor term.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{advanced_analysis_python/adv_r4_constrained_residual_comparison.pdf}
+\caption{R4 constrained residual comparison. Baseline residuals are smooth and large, while the best constrained model is much flatter, with bounded offset still saturating at \(+3\ \mathrm{K}\).}
+\label{fig:advr4constrained}
+\end{figure}
+
+\subsection{R4 local apparent activation energy}
+
+The most direct test of the prefactor model came from a local slope analysis. The local activation slope \(B_{\mathrm{app}}=d\ln R / d(1/T)\) was computed in a sliding window of \(31\) points. If the true model is the prefactor model, then a short derivation shows that \(B_{\mathrm{app}}\) is linear in \(T\) with slope \(-C\). The result is shown in Figure \ref{fig:advr4localslope}. The local activation slope is not constant. The corresponding local apparent gap shown in Figure \ref{fig:advr4localEg} varies from about \(0.606\ \mathrm{eV}\) at the cold end to about \(0.708\ \mathrm{eV}\) at the hot end, a \(17\%\) variation. The linear fit to \(B_{\mathrm{app}}(T)\) gives \(C=-3.883\), while the global prefactor fit gives \(C=-4.042\). The two values agree to within \(4\%\) using independent procedures. This is strong data driven support for the prefactor model and rules out the possibility that the prefactor improvement is only a regression artifact.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{advanced_analysis_python/adv_r4_local_Bapp_vs_T.pdf}
+\caption{R4 local activation slope \(B_{\mathrm{app}}=d\ln R/d(1/T)\) as a function of temperature, with the linear fit and the prediction of the global prefactor model.}
+\label{fig:advr4localslope}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{advanced_analysis_python/adv_r4_local_apparent_Eg_vs_T.pdf}
+\caption{R4 local apparent activation energy as a function of temperature, with the M0 and M1 global gap estimates marked as horizontal lines.}
+\label{fig:advr4localEg}
+\end{figure}
+
+\subsection{R4 Steinhart Hart benchmark}
+
+The empirical Steinhart Hart equation
+\begin{equation}
+\frac{1}{T}=A_{SH}+B_{SH}\ln R+C_{SH}(\ln R)^3
+\end{equation}
+was fit as a calibration benchmark. The fitted coefficients are \(A_{SH}=8.453\times10^{-4}\), \(B_{SH}=2.247\times10^{-4}\), and \(C_{SH}=9.852\times10^{-8}\). The Steinhart Hart fit and its small \(1/T\) residual are shown in Figure \ref{fig:advshfit}. Converting to temperature gives a residual standard deviation of \(0.083\ \mathrm{K}\) and a maximum absolute temperature error of \(0.40\ \mathrm{K}\), shown in Figure \ref{fig:advshtres}. In \(\ln R\) space, Steinhart Hart gives a residual standard deviation of \(0.00428\), compared with \(0.00682\) for the physical prefactor model at the same number of parameters. Figure \ref{fig:advshresln} shows that Steinhart Hart absorbs additional higher order curvature that the physical prefactor cannot reach. Steinhart Hart is therefore a better calibration equation, but it has no band gap interpretation. The physical prefactor model gives an effective gap from \(B\), while Steinhart Hart gives only an empirical mapping from resistance to temperature.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r4_steinhart_hart_fit.pdf}
+\caption{Steinhart Hart fit of R4. Top panel shows the data and the cubic in \(\ln R\). Bottom panel shows the small residual in \(1/T\).}
+\label{fig:advshfit}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r4_steinhart_hart_temperature_residual.pdf}
+\caption{Steinhart Hart temperature residual. Standard deviation is about \(0.083\ \mathrm{K}\) and the worst case is about \(0.40\ \mathrm{K}\).}
+\label{fig:advshtres}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{advanced_analysis_python/adv_r4_steinhart_hart_lnR_residual_comparison.pdf}
+\caption{Residual comparison in \(\ln R\) space. Steinhart Hart absorbs more curvature than the physical prefactor model at the same number of parameters but still leaves autocorrelated structure.}
+\label{fig:advshresln}
+\end{figure}
+
+\subsection{R1 doped semiconductor model}
+
+The R1 semiconductor rod was analyzed with the full doped model
+\begin{equation}
+R(T)=\frac{A\,T^m}{\sqrt{d^2+4f_i(T)^2}},
+\end{equation}
+where \(f_i(T)\) is the intrinsic ionization fraction and \(d=N_d/N\) is the dopant fraction. Two cases were compared, fixed mobility exponent \(m=3/2\) and free \(m\). The result is shown in Figure \ref{fig:advr1full}. The free \(m\) fit reduces the residual standard deviation from \(0.00965\) to \(0.00106\), a factor of nine improvement, and gives effective parameters \(E_g\approx0.72\ \mathrm{eV}\), \(m\approx1.66\), \(d\approx5\times10^{-9}\). The location of the resistance peak corresponds to the dopant intrinsic crossover, where \(2f_i\) crosses \(d\). The crossover plot in Figure \ref{fig:advr1cross} shows this happening near \(333\ \mathrm{K}\), which matches the position of the peak in \(R1(T)\).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r1_best_model_R_vs_T.pdf}
+\caption{R1 data overlaid with the doped semiconductor model with free mobility exponent.}
+\label{fig:advr1full}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r1_carrier_crossover.pdf}
+\caption{Dopant fraction \(d\) and twice the intrinsic fraction \(2f_i(T)\) for the best R1 model. The crossing near \(333\ \mathrm{K}\) is the extrinsic to intrinsic transition.}
+\label{fig:advr1cross}
+\end{figure}
+
+\subsection{R1 unequal electron and hole mobility}
+
+The strongest single result of the advanced analysis came from relaxing the assumption that electrons and holes have the same mobility. With unequal mobility, the conductivity factor is
+\begin{equation}
+\sigma(T)\propto T^{-m}\bigl[n(T)+\eta\,p(T)\bigr],
+\qquad \eta=\frac{\mu_p}{\mu_n}.
+\end{equation}
+With \(\eta\) free, the residual standard deviation in R1 drops from \(0.00106\) to \(0.00038\), a factor of \(2.8\) improvement, and the lag one autocorrelation drops from \(0.91\) to \(0.37\). The fitted ratio is \(\eta\approx0.43\). For germanium at room temperature the textbook mobility ratio is
+\begin{equation}
+\eta_{\mathrm{Ge}}=\frac{\mu_p}{\mu_n}=\frac{1900}{3900}\approx 0.487.
+\end{equation}
+The fitted ratio agrees with the textbook value to within about \(10\%\), without that number having been used in the fit. The residual improvement is shown in Figure \ref{fig:advr1mobres}, and the corresponding autocorrelation collapse is shown in Figure \ref{fig:advr1mobacf}. The carrier contribution plot in Figure \ref{fig:advr1mobcontrib} shows when the majority and minority contributions dominate.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{advanced_analysis_python/adv_r1_mobility_ratio_best_residual_comparison.pdf}
+\caption{R1 residuals before and after introducing unequal electron and hole mobility. The structured pattern of the equal mobility fit collapses.}
+\label{fig:advr1mobres}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{advanced_analysis_python/adv_r1_mobility_ratio_acf.pdf}
+\caption{Autocorrelation of R1 residuals for equal mobility and for the unequal mobility model. The autocorrelation drops sharply.}
+\label{fig:advr1mobacf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_r1_mobility_ratio_carrier_contributions.pdf}
+\caption{Electron majority contribution \(n\) and weighted hole minority contribution \(\eta\,p\) for the best R1 model.}
+\label{fig:advr1mobcontrib}
+\end{figure}
+
+\subsection{Cross-channel apparatus diagnostics}
+
+A separate test was done to check whether the remaining residual structure could be caused by apparatus effects that should be common to all channels. The R1 and R4 residuals were converted to an implied sample temperature error using the local model derivative
+\begin{equation}
+\Delta T_{\mathrm{implied}}(T)\approx\frac{r(T)}{dy_{\mathrm{model}}/dT}.
+\end{equation}
+The result is summarized in Figure \ref{fig:advdtcohere} and Figure \ref{fig:advdtimplied}. The correlation between the implied \(\Delta T(T)\) for R1 and R4 is only about \(0.20\), and the implied scan delays have inconsistent signs between the two channels. A self heating regression of implied \(\Delta T\) against \(R\) gives an \(R^2\) value of essentially zero for both channels. So a common bath temperature error, scan timing delay, and constant current self heating are all ruled out as the dominant source of the remaining structure. The remaining residual structure is therefore thermistor specific material physics, not a single common apparatus systematic.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{advanced_analysis_python/adv_r1_r4_residual_coherence.pdf}
+\caption{Normalized R1 and R4 residuals overlaid. They do not track each other point by point, which would be expected from a common apparatus temperature error.}
+\label{fig:advdtcohere}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{advanced_analysis_python/adv_r1_r4_implied_deltaT.pdf}
+\caption{Implied sample temperature error from R1 and R4 residuals, with rolling medians. The two channels imply very different temperature error curves.}
+\label{fig:advdtimplied}
+\end{figure}
+
+\subsection{Block bootstrap uncertainty}
+
+A moving block bootstrap with block length \(15\) and \(400\) replicates was used to estimate parameter uncertainty while respecting the autocorrelation in the residuals. The headline results are listed in Table \ref{tab:advboot}. The copper coefficient \(\alpha_{20}\) is the tightest parameter in the data set. The R1 mobility ratio \(\eta\) is the most uncertain of the R1 parameters but the 95\% bootstrap interval still includes the literature germanium ratio. The R4 baseline gap and the R4 prefactor effective gap differ by about \(0.21\ \mathrm{eV}\), while their individual bootstrap intervals are only about \(0.005\) and \(0.017\ \mathrm{eV}\) wide. So the dominant uncertainty for the R4 gap is model choice, not random scatter. The R1 mobility ratio histogram is shown in Figure \ref{fig:advbooteta}, and the R4 prefactor \(C\) histogram is shown in Figure \ref{fig:advbootC}.
+
+\begin{table}[H]
+\centering
+\caption{Headline parameters with block bootstrap uncertainty (\(400\) replicates).}
+\label{tab:advboot}
+\begin{tabular}{lrrr}
+\toprule
+Parameter & median & 68\% CI & 95\% CI \\
+\midrule
+Copper \(\alpha_{20}\) (K\(^{-1}\))    & \(3.9533\times10^{-3}\) & \([3.9528,\,3.9539]\times10^{-3}\) & \([3.9523,\,3.9544]\times10^{-3}\) \\
+R4 M0 \(E_g\) (eV)                     & \(0.6668\)              & \([0.6624,\,0.6714]\)               & \([0.6588,\,0.6770]\) \\
+R4 M1 \(C\)                            & \(-4.011\)              & \([-4.258,\,-3.669]\)               & \([-4.528,\,-3.255]\) \\
+R4 M1 \(E_g\) from \(B\) (eV)          & \(0.4589\)              & \([0.4463,\,0.4775]\)               & \([0.4339,\,0.5007]\) \\
+R1 tail \(E_g\) (eV)                   & \(0.6706\)              & \([0.6584,\,0.6798]\)               & \([0.6424,\,0.6919]\) \\
+R1 mobility \(E_g\) (eV)               & \(0.7645\)              & \([0.7565,\,0.7665]\)               & \([0.7527,\,0.7676]\) \\
+R1 dopant fraction \(d\)               & \(4.48\times10^{-9}\)   & \([4.45,\,4.55]\times10^{-9}\)      & \([4.43,\,4.59]\times10^{-9}\) \\
+R1 mobility exponent \(m\)             & \(1.6519\)              & \([1.6496,\,1.6544]\)               & \([1.6468,\,1.6562]\) \\
+R1 mobility ratio \(\eta\)             & \(0.4414\)              & \([0.4202,\,0.5255]\)               & \([0.4056,\,0.5664]\) \\
+R1 crossover \(T\) (K)                 & \(328.56\)              & \([328.36,\,329.21]\)               & \([328.22,\,329.59]\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_bootstrap_hist_R1_mob_eta.pdf}
+\caption{Block bootstrap distribution of the R1 mobility ratio \(\eta\). The dotted line is the original fit value.}
+\label{fig:advbooteta}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_bootstrap_hist_R4_M1_C.pdf}
+\caption{Block bootstrap distribution of the R4 prefactor exponent \(C\). The distribution is wide compared with the other R4 coefficients but always negative.}
+\label{fig:advbootC}
+\end{figure}
+
+\subsection{Numerical simulation validation}
+
+A simulation suite was used as the final validation. Synthetic R4 data were generated from the prefactor truth, and synthetic R1 data were generated from the unequal mobility truth, using block resampled real residuals as the noise model. Each case was repeated \(250\) times. The model selection picked the correct model in every replicate for both cases. The fraction of times the prefactor model was preferred over the Arrhenius model on R4 prefactor truth was \(1.0\), and the fraction of times unequal mobility was preferred over equal mobility on R1 unequal truth was also \(1.0\). The recovered R1 mobility ratio agreed with the input value to within \(0.3\%\) on average, shown in Figure \ref{fig:advsimeta}. The R4 M0 apparent gap from simulated prefactor data agreed exactly with the value seen on the real data, confirming that the M0 to M1 gap discrepancy is the predictable bias from fitting the wrong model, not a measurement artifact.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_sim_r1_eta_recovery.pdf}
+\caption{Distribution of recovered R1 mobility ratio \(\eta\) over \(250\) simulations of unequal mobility truth. The dotted line is the input value.}
+\label{fig:advsimeta}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_sim_r4_Eg_bias_histogram.pdf}
+\caption{Distribution of M0 apparent \(E_g\) and M1 \(E_g\) from \(B\) when synthetic R4 data are generated from the prefactor truth. The M0 estimate centers on the real data baseline value, not on the true input gap.}
+\label{fig:advsimEgbias}
+\end{figure}
+
+A separate thermal lag simulation tested how big a first order sample lag would have to be in order to leave a residual the size of the real R4 prefactor residual. The result is shown in Figure \ref{fig:advsimlag}. A lag of about \(100\ \mathrm{s}\) gives the right residual magnitude. However, the lag one autocorrelation of the simulated lag residual is about \(0.39\), while the real R4 prefactor residual has lag one autocorrelation about \(0.93\). The magnitudes match but the shapes do not. So a simple thermal lag cannot explain the remaining structure, even at large \(\tau\). This is the simulation level confirmation of the bounded apparatus result.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{advanced_analysis_python/adv_sim_thermal_lag_residual_scale.pdf}
+\caption{Residual standard deviation in \(\ln R4\) when a true first order thermal lag is present but the fit ignores it.}
+\label{fig:advsimlag}
+\end{figure}
+
+\subsection{Plan status and limitations}
+
+Table \ref{tab:advplan} summarizes the final status of the eight planned advanced analysis items.
+
+\begin{table}[H]
+\centering
+\caption{Final advanced analysis plan status.}
+\label{tab:advplan}
+\begin{tabular}{lll}
+\toprule
+Item & Description & Status \\
+\midrule
+1 & Warm up vs cool down overlay              & Blocked, no cool down sweep exists \\
+2 & Residual autocorrelation                  & Done for R4 and R1 \\
+3 & Steinhart Hart thermistor fit             & Done \\
+4 & Mobility correction in R1                 & Done, dominant new result \\
+5 & Thermal lag corrections                   & Done, ruled out within physical bounds \\
+6 & Model selection statistics                & Done with BIC, AIC, residual std, ACF \\
+7 & Numerical simulations                     & Done, all checks passed \\
+8 & Final uncertainty model                   & Done with block bootstrap \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Item one is a documented limitation. There is no cool down sweep that overlaps the warm up temperature range. The three files with cool down in the name are all noise checks at \(234\ \mathrm{K}\) only. The overnight named file is byte identical to the warm up file. A hysteresis test should be done in a future run of the experiment, but it cannot be done with the existing data.
+
+The remaining open issue is that even the best R1 model still leaves a small but clearly autocorrelated residual, with lag one autocorrelation about \(0.37\) after the mobility ratio is introduced, and a similar level remains for R4. The cross channel and apparatus tests rule out a common temperature error, scan delay, or self heating as the dominant cause. The simulation test rules out simple thermal lag as the dominant cause. So the remaining structure is at the level of further material physics refinements, for example a temperature dependent mobility law that is not exactly a single power of \(T\). Identifying that exact mechanism is outside the scope of this report.
+
+\subsection{Advanced analysis conclusions}
+
+The advanced analysis sharpens and corrects the baseline results in two important ways. First, the apparent thermistor gap from the simple Arrhenius model, \(E_g\approx0.6655\ \mathrm{eV}\), is correct as a calibration number for the baseline model, but the prefactor model and the simulation suite both show that it is biased relative to the underlying physical activation. The corresponding effective gap from \(B\) in the prefactor model is \(E_g=0.46\pm0.02\ \mathrm{eV}\), which agrees with the value obtained independently from the local activation slope at \(0.46\ \mathrm{eV}\). The dominant uncertainty in the reported gap is therefore model choice, not random scatter, and both values should be quoted.
+
+Second, the R1 semiconductor rod is well described by the doped semiconductor model with unequal electron and hole mobility. The dominant single improvement over the baseline doped model is the mobility ratio \(\eta=\mu_p/\mu_n\), which the data prefers near \(0.43\), in agreement with the textbook room temperature germanium value of about \(0.49\) within about \(10\%\). The R1 tail gap is \(E_g=0.677\pm0.012\ \mathrm{eV}\), which matches the germanium gap. The R1 dopant fraction is \(d\approx 4.5\times10^{-9}\), and the extrinsic to intrinsic crossover is at \(T\approx 329\ \mathrm{K}\). The simulation suite shows that the pipeline recovers the input mobility ratio to within \(0.3\%\) and selects the correct model in \(250\) out of \(250\) replicates, so these numbers are statistically meaningful and not optimizer artifacts.
+
+The copper coefficient \(\alpha_{20}=(3.9535\pm0.0006)\times10^{-3}\ \mathrm{K}^{-1}\) from the block bootstrap remains the cleanest single number in the report and is consistent with the standard copper value to better than \(2\%\). The advanced analysis does not change this number, but it now carries an uncertainty interval that reflects autocorrelation in the residuals rather than naive linear regression standard errors.
+
 \end{document}
